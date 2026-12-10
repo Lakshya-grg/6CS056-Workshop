@@ -100,4 +100,19 @@ class CourseController extends Controller
         return redirect()->route('courses.index')
             ->with('success', 'Course deleted successfully.');
     }
+    public function search(Request $request)
+    {
+        $search = $request->query('search', '');
+        $user = $request->user();
+
+        $query = $user->isAdmin()
+            ? Course::query()
+            : $user->courses();
+
+        $courses = $query->where('name', 'like', '%' . $search . '%')
+            ->latest()
+            ->get();
+
+        return response()->json($courses);
+    }
 }
